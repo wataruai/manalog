@@ -1,0 +1,11 @@
+{
+  "id": "ext_rpg_study_status",
+  "name": "学習RPGステータス＆レベル",
+  "version": "2.0.0",
+  "author": "Manalog Studio",
+  "description": "総学習時間からあなたのレベル・経験値・称号・科目別スキルゲージを計算して表示します。",
+  "mountPoint": "dashboard-side",
+  "styles": ".rpg-wrap{display:flex;flex-direction:column;gap:10px;}.rpg-head{display:flex;justify-content:space-between;align-items:center;}.rpg-lv{font-size:1.3rem;color:var(--accent);}.rpg-title{font-size:0.78rem;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.78);}",
+  "html": "<div class=\"rpg-wrap\" id=\"ext-rpg-root\"></div>",
+  "script": "function(api){function render(){var s=api.getStats();var xp=s.totalMinutes;var lv=Math.floor(xp/60)+1;var next=xp%60;var pct=Math.round((next/60)*100);var titles=['見習い学習者','集中トラベラー','知識の探求者','習慣マスター','大賢者'];var t=titles[Math.min(titles.length-1,Math.floor((lv-1)/3))];var data=api.getData();var subs=data.subjects.slice(0,3).map(function(sub){var m=data.logs.filter(function(l){return l.subjectId===sub.id;}).reduce(function(a,b){return a+b.durationMinutes;},0);return '<div style=\"font-size:0.76rem;display:flex;justify-content:space-between;margin-top:4px;\"><span>'+sub.name+'</span><span>Lv.'+(Math.floor(m/30)+1)+' ('+m+'分)</span></div>';}).join('');api.container.querySelector('#ext-rpg-root').innerHTML='<div class=\"rpg-head\"><span class=\"rpg-lv\">Lv.'+lv+'</span><span class=\"rpg-title\">'+t+'</span></div>'+api.ui.progressBar(pct,'var(--accent)')+'<div style=\"font-size:0.74rem;color:var(--text-muted);\">次のレベルまであと '+(60-next)+'分 (累計 '+xp+' EXP)</div>'+subs;}render();api.on('logSaved',function(){render();api.toast('EXPを獲得しました！');});}"
+}

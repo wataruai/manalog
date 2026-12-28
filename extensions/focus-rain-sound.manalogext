@@ -1,0 +1,11 @@
+{
+  "id": "ext_focus_rain_sound",
+  "name": "集中用・やさしい雨音",
+  "version": "1.0.0",
+  "author": "Manalog Studio",
+  "description": "外部ファイル不要で穏やかな雨音（環境音）をブラウザ内で生成し、学習中の集中をサポートします。",
+  "mountPoint": "extensions-panel",
+  "styles": ".rain-controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }",
+  "html": "<div class='rain-controls'><button class='btn btn-primary btn-sm' id='ext-rain-toggle'>雨音を再生</button><label style='font-size:0.8rem;display:flex;align-items:center;gap:6px;'>音量 <input type='range' id='ext-rain-vol' min='0' max='0.35' step='0.01' value='0.12'></label></div>",
+  "script": "function(api) { var ctx = null, gainNode = null, playing = false; var btn = api.container.querySelector('#ext-rain-toggle'); var vol = api.container.querySelector('#ext-rain-vol'); function startAudio() { var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); var bufSize = 2 * ctx.sampleRate; var buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate); var output = buffer.getChannelData(0); var b0=0,b1=0,b2=0; for (var i = 0; i < bufSize; i++) { var white = Math.random() * 2 - 1; b0 = 0.997 * b0 + white * 0.029; b1 = 0.985 * b1 + white * 0.032; b2 = 0.950 * b2 + white * 0.048; output[i] = (b0 + b1 + b2 + white * 0.05) * 0.4; } var src = ctx.createBufferSource(); src.buffer = buffer; src.loop = true; var filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 900; gainNode = ctx.createGain(); gainNode.gain.value = parseFloat(vol.value); src.connect(filter); filter.connect(gainNode); gainNode.connect(ctx.destination); src.start(); playing = true; btn.textContent = '雨音を停止'; } function stopAudio() { if (ctx) { ctx.close(); ctx = null; } playing = false; btn.textContent = '雨音を再生'; } btn.addEventListener('click', function() { if (playing) stopAudio(); else startAudio(); }); vol.addEventListener('input', function() { if (gainNode) gainNode.gain.value = parseFloat(vol.value); }); }"
+}

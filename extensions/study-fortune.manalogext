@@ -1,0 +1,11 @@
+{
+  "id": "ext_study_fortune",
+  "name": "今日の学習おみくじ",
+  "version": "1.0.0",
+  "author": "Manalog Studio",
+  "description": "今日の学習運とおすすめ集中アクションを占います。学習を記録すると自動で祝福してくれます。",
+  "mountPoint": "dashboard-side",
+  "styles": ".fortune-box { display:flex; flex-direction:column; gap:10px; } .fortune-rank { font-size:1.25rem; color:#ff6b9d; } .fortune-msg { font-size:0.86rem; color:#5c5e6b; }",
+  "html": "<div class='fortune-box'><div class='fortune-rank' id='ext-fortune-rank'></div><div class='fortune-msg' id='ext-fortune-msg'></div><button class='btn btn-sm' id='ext-fortune-btn'>もう一度ひく</button></div>",
+  "script": "function(api) { var list = [['大吉・集中日和', '今日は25分ポモドーロが驚くほど捗りそう！'], ['中吉・ひらめき日和', '新しい教材を少しだけ開くと良い発見があるかも。'], ['小吉・コツコツ日和', '10分だけでも十分すごい！マイペースにいこう。'], ['吉・おだやか日和', 'お気に入りの飲み物を用意してリラックス学習を。']]; function draw() { var item = list[Math.floor(Math.random() * list.length)]; api.container.querySelector('#ext-fortune-rank').textContent = item[0]; api.container.querySelector('#ext-fortune-msg').textContent = item[1]; } draw(); api.container.querySelector('#ext-fortune-btn').addEventListener('click', function() { draw(); api.toast('おみくじをひき直しました'); }); api.on('logSaved', function() { api.toast('学習おつかれさま！経験値がアップしました'); }); }"
+}
