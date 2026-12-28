@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manalog. — 学習と心の天気の記録</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body data-theme="sakura">
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Floating Liquid Glass Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <path d="M9 8h6M9 12h4"/>
+          </svg>
+        </div>
+        <span class="brand-title">Manalog.</span>
+      </div>
+
+      <nav class="nav-pills" role="tablist">
+        <button type="button" class="nav-btn active" data-tab="dashboard">ホーム</button>
+        <button type="button" class="nav-btn" data-tab="calendar">カレンダー</button>
+        <button type="button" class="nav-btn" data-tab="logs">学習ログ</button>
+        <button type="button" class="nav-btn" data-tab="bookshelf">本棚・教科</button>
+        <button type="button" class="nav-btn" data-tab="analytics">集計・分析</button>
+        <button type="button" class="nav-btn" data-tab="extensions">拡張機能</button>
+        <button type="button" class="nav-btn" data-tab="settings">設定</button>
+      </nav>
+
+      <div class="header-actions" style="position:relative;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-manual-log">+ 記録する</button>
+        <button type="button" class="btn btn-icon btn-sm" id="btn-hamburger" title="メニュー">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+
+        <!-- Liquid Glass Hamburger Menu -->
+        <div class="glass-popover" id="hamburger-menu">
+          <div class="popover-section-title">クイックメニュー</div>
+          <button type="button" class="popover-item" data-menu-tab="calendar">カレンダーを開く</button>
+          <button type="button" class="popover-item" data-menu-tab="analytics">集計・CSV書き出し</button>
+          <button type="button" class="popover-item" data-menu-tab="extensions">拡張機能マネージャー</button>
+          <div class="popover-divider"></div>
+          <div class="popover-section-title">背景テーマ切替</div>
+          <div class="theme-dot-row" id="quick-theme-dots">
+            <button type="button" class="theme-dot" data-theme="sakura" style="background:#ffb3d1;" title="サクラ"></button>
+            <button type="button" class="theme-dot" data-theme="mint" style="background:#86efac;" title="ミント"></button>
+            <button type="button" class="theme-dot" data-theme="sky" style="background:#93c5fd;" title="スカイ"></button>
+            <button type="button" class="theme-dot" data-theme="lavender" style="background:#c4b5fd;" title="ラベンダー"></button>
+            <button type="button" class="theme-dot" data-theme="forest" style="background:#2f6b53;" title="フォレスト（緑）"></button>
+            <button type="button" class="theme-dot" data-theme="sunny" style="background:#FCC900;" title="サニー（黄）"></button>
+          </div>
+          <div class="popover-divider"></div>
+          <button type="button" class="popover-item" id="menu-quick-export">.manalog バックアップ保存</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="dashboard-grid">
+        <div class="col-stack">
+          <div class="glass card">
+            <div class="card-header">
+              <h2 class="card-title">学習タイマー</h2>
+              <div class="segmented" id="timer-mode-switch">
+                <button type="button" class="active" data-mode="stopwatch">ストップウォッチ</button>
+                <button type="button" data-mode="pomodoro">ポモドーロ 25分</button>
+              </div>
+            </div>
+
+            <div class="timer-wrapper">
+              <div class="timer-ring-box">
+                <svg class="timer-svg" width="226" height="226" viewBox="0 0 226 226">
+                  <defs>
+                    <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--accent-grad-1)"/>
+                      <stop offset="100%" stop-color="var(--accent-grad-2)"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="113" cy="113" r="102" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="10"/>
+                  <circle id="timer-progress-circle" cx="113" cy="113" r="102" fill="none" stroke="url(#timerGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="640.88" stroke-dashoffset="0"/>
+                </svg>
+                <div class="timer-inner-glass">
+                  <div class="timer-display" id="timer-display">00:00:00</div>
+                  <div class="timer-subtext" id="timer-status-label">待機中</div>
+                </div>
+              </div>
+
+              <div class="timer-controls">
+                <button type="button" class="btn btn-primary" id="btn-timer-toggle">スタート</button>
+                <button type="button" class="btn" id="btn-timer-finish" style="display:none;">記録して終了</button>
+                <button type="button" class="btn" id="btn-timer-reset" style="display:none;">リセット</button>
+              </div>
+
+              <div class="timer-preselect">
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">科目（必須）</label>
+                  <button type="button" class="glass-picker-btn" id="timer-subject-btn"></button>
+                </div>
+                <div class="form-group" style="margin:0;">
+                  <label class="form-label">教材（本）</label>
+                  <button type="button" class="glass-picker-btn" id="timer-material-btn"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-header">
+              <h2 class="card-title">最近の学習</h2>
+              <button type="button" class="btn btn-sm" id="btn-dash-to-logs">すべて見る</button>
+            </div>
+            <div id="dashboard-recent-logs" class="log-list"></div>
+          </div>
+
+          <div id="ext-mount-dashboard-main" class="ext-mount-area"></div>
+        </div>
+
+        <div class="col-stack">
+          <div class="glass card">
+            <div class="card-header">
+              <h2 class="card-title">今日のコンディション</h2>
+              <span id="streak-badge" class="subject-badge" style="background:rgba(255,245,230,0.88);">0日連続</span>
+            </div>
+
+            <div class="glass-sub today-summary-row">
+              <div class="goal-ring-wrap">
+                <svg width="90" height="90" viewBox="0 0 90 90" style="position:absolute;transform:rotate(-90deg);">
+                  <circle cx="45" cy="45" r="37" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="8"/>
+                  <circle id="goal-ring-circle" cx="45" cy="45" r="37" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="232.48" stroke-dashoffset="232.48"/>
+                </svg>
+                <div class="goal-ring-center">
+                  <div class="goal-pct" id="today-goal-pct">0%</div>
+                </div>
+              </div>
+              <div class="kpi-mini-grid">
+                <div class="kpi-pill">
+                  <div class="kpi-pill-label">今日の学習</div>
+                  <div class="kpi-pill-val" id="today-minutes-val">0分</div>
+                </div>
+                <div class="kpi-pill">
+                  <div class="kpi-pill-label">目標まで</div>
+                  <div class="kpi-pill-val" id="today-remain-val">120分</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="hw-header-row">
+                <span class="form-label" style="padding:0;font-size:0.88rem;color:var(--text-primary);">今の「心の天気」を記録</span>
+                <div class="energy-hearts" id="hw-energy-picker" title="元気度"></div>
+              </div>
+              <div class="weather-grid" id="hw-weather-picker"></div>
+              <div style="display:flex; gap:8px; margin-top:12px;">
+                <input type="text" class="input" id="hw-note-input" placeholder="今の気分をひとこと（例：集中できそう！）" />
+                <button type="button" class="btn btn-primary" id="btn-save-hw">記録</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass card">
+            <div class="card-header">
+              <h2 class="card-title">心の天気ログ</h2>
+              <span style="font-size:0.8rem; color:var(--text-muted);" id="hw-today-count"></span>
+            </div>
+            <div id="hw-recent-list" class="log-list"></div>
+          </div>
+
+          <div id="ext-mount-dashboard-side" class="ext-mount-area"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CALENDAR -->
+    <section id="view-calendar" class="view-section">
+      <div class="dashboard-grid" style="grid-template-columns:1.25fr 0.75fr;">
+        <div class="glass card">
+          <div class="card-header" style="flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" class="btn btn-icon btn-sm" id="cal-prev-month">◀</button>
+              <h2 class="card-title" id="cal-month-title" style="min-width:130px; justify-content:center;">2026年 1月</h2>
+              <button type="button" class="btn btn-icon btn-sm" id="cal-next-month">▶</button>
+              <button type="button" class="btn btn-sm" id="cal-today-btn">今月</button>
+            </div>
+            <div class="segmented" id="cal-display-mode">
+              <button type="button" class="active" data-mode="all">学習＋天気</button>
+              <button type="button" data-mode="study">学習時間</button>
+              <button type="button" data-mode="weather">心の天気</button>
+            </div>
+          </div>
+
+          <div class="cal-month-summary glass-sub" id="cal-month-summary"></div>
+          <div class="cal-weekdays">
+            <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="glass card">
+          <div class="card-header">
+            <h2 class="card-title" id="cal-selected-date-title">選択日の記録</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="cal-add-for-date">+ この日に記録</button>
+          </div>
+          <div id="cal-day-stats" class="glass-sub" style="padding:12px 14px; margin-bottom:14px;"></div>
+          <h3 class="form-label" style="margin-bottom:8px;">学習ログ</h3>
+          <div id="cal-day-logs" class="log-list" style="margin-bottom:18px;"></div>
+          <h3 class="form-label" style="margin-bottom:8px;">心の天気</h3>
+          <div id="cal-day-weathers" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STUDY LOGS -->
+    <section id="view-logs" class="view-section">
+      <div class="glass card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <h2 class="card-title">学習ログ一覧</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="text" class="input" id="log-search-input" placeholder="メモ・教材名で検索..." style="width:200px; padding:8px 12px;" />
+            <button type="button" class="glass-picker-btn btn-sm" id="log-filter-subject-btn" style="min-width:160px;"></button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-log-view">+ 手動で追加</button>
+          </div>
+        </div>
+        <div id="all-logs-list" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BOOKSHELF & CATEGORIES/SUBJECTS -->
+    <section id="view-bookshelf" class="view-section">
+      <!-- Categories (教科グループ) -->
+      <div class="glass card" style="margin-bottom:22px;">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title">教科（科目グループ）</h2>
+            <p class="sub-caption">科目をまとめて管理する大分類（例：語学、IT・技術、資格）を作成できます。</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-open-category-modal">+ 教科を追加</button>
+        </div>
+        <div id="categories-list" class="subjects-wrap"></div>
+      </div>
+
+      <!-- Subjects -->
+      <div class="glass card" style="margin-bottom:22px;">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title">科目・アイコン・カラー管理</h2>
+            <p class="sub-caption">ドラッグ＆ドロップで並び替え、チェック選択でまとめて削除できます。</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div id="subject-bulk-bar" class="bulk-bar" style="display:none;">
+              <span id="subject-selected-count" class="bulk-count">0件選択中</span>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-bulk-delete-subjects">選択を削除</button>
+              <button type="button" class="btn btn-sm" id="btn-clear-subject-selection">解除</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-open-subject-modal">+ 科目を追加</button>
+          </div>
+        </div>
+        <div id="subjects-list" class="subjects-wrap"></div>
+      </div>
+
+      <!-- Bookshelf -->
+      <div class="glass card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <h2 class="card-title">マイ本棚（教材）</h2>
+            <p class="sub-caption">ドラッグ＆ドロップで並び替え、チェック選択でまとめて科目変更や削除、各教材の内容修正ができます。</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div id="material-bulk-bar" class="bulk-bar" style="display:none;">
+              <span id="material-selected-count" class="bulk-count">0件選択中</span>
+              <button type="button" class="glass-picker-btn btn-sm" id="bulk-material-subject-btn" style="min-width:140px;"></button>
+              <button type="button" class="btn btn-sm" id="btn-bulk-move-materials">科目変更</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-bulk-delete-materials">削除</button>
+              <button type="button" class="btn btn-sm" id="btn-clear-material-selection">解除</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-material-modal">+ 教材を追加</button>
+          </div>
+        </div>
+        <div id="bookshelf-grid" class="books-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ANALYTICS -->
+    <section id="view-analytics" class="view-section">
+      <div class="glass filter-bar" style="flex-direction:column; align-items:stretch; gap:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div class="period-btn-group" id="an-quick-periods">
+            <button type="button" class="btn btn-sm" data-period="today">今日</button>
+            <button type="button" class="btn btn-sm" data-period="yesterday">昨日</button>
+            <button type="button" class="btn btn-sm" data-period="3daysAgo">3日前</button>
+            <button type="button" class="btn btn-sm active" data-period="week">今週</button>
+            <button type="button" class="btn btn-sm" data-period="lastWeek">先週</button>
+            <div style="position:relative; display:inline-block;">
+              <button type="button" class="btn btn-sm" id="btn-an-more-period">その他の期間 ▾</button>
+              <div class="glass-popover" id="an-more-period-menu" style="left:0; right:auto; min-width:190px;">
+                <button type="button" class="popover-item" data-period="month">今月</button>
+                <button type="button" class="popover-item" data-period="lastMonth">先月</button>
+                <button type="button" class="popover-item" data-period="30days">過去30日間</button>
+                <button type="button" class="popover-item" data-period="90days">過去90日間</button>
+                <button type="button" class="popover-item" data-period="thisYear">今年（1月〜現在）</button>
+                <button type="button" class="popover-item" data-period="all">全期間</button>
+                <div class="popover-divider"></div>
+                <button type="button" class="popover-item" data-period="custom">カスタム期間を指定...</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm" id="btn-export-csv">CSV 書き出し</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+          <div class="filter-item" id="an-custom-start-wrap" style="display:none;">
+            <label class="form-label">開始日</label>
+            <button type="button" class="glass-picker-btn" id="an-start-date-btn"></button>
+          </div>
+          <div class="filter-item" id="an-custom-end-wrap" style="display:none;">
+            <label class="form-label">終了日</label>
+            <button type="button" class="glass-picker-btn" id="an-end-date-btn"></button>
+          </div>
+          <div class="filter-item">
+            <label class="form-label">教科（グループ）</label>
+            <button type="button" class="glass-picker-btn" id="an-category-btn"></button>
+          </div>
+          <div class="filter-item">
+            <label class="form-label">科目</label>
+            <button type="button" class="glass-picker-btn" id="an-subject-btn"></button>
+          </div>
+          <div class="filter-item">
+            <label class="form-label">心の天気</label>
+            <button type="button" class="glass-picker-btn" id="an-weather-btn"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="analytics-kpi-grid">
+        <div class="glass kpi-card">
+          <div class="kpi-label">合計学習時間</div>
+          <div class="kpi-value" id="an-kpi-total">0時間 0分</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">学習回数</div>
+          <div class="kpi-value" id="an-kpi-count">0回</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">1回あたりの平均</div>
+          <div class="kpi-value" id="an-kpi-avg">0分</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">一番集中できた心の天気</div>
+          <div class="kpi-value" id="an-kpi-best-weather" style="font-size:1.18rem;">—</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="glass card">
+          <div class="card-header"><h3 class="card-title">日別・科目別 学習時間</h3></div>
+          <div class="chart-box" id="chart-daily-bar"></div>
+        </div>
+        <div class="glass card">
+          <div class="card-header"><h3 class="card-title">科目別 ＆ 教科別バランス</h3></div>
+          <div class="chart-box" id="chart-subject-donut"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="glass card">
+          <div class="card-header"><h3 class="card-title">心の天気 × 学習傾向</h3></div>
+          <div id="chart-weather-correlation"></div>
+        </div>
+        <div class="glass card">
+          <div class="card-header">
+            <h3 class="card-title">直近12週間の学習リズム</h3>
+            <span style="font-size:0.75rem; color:var(--text-muted);">色が濃いほど長時間学習</span>
+          </div>
+          <div id="chart-heatmap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: EXTENSIONS -->
+    <section id="view-extensions" class="view-section">
+      <div class="dashboard-grid">
+        <div class="glass card">
+          <div class="card-header" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="card-title">拡張機能マネージャー</h2>
+              <p class="sub-caption"><code>extensions/</code> フォルダ内の <code>.manalogext</code> ファイルを追加できます。</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-install-builtin-samples">公式サンプルを読み込む</button>
+          </div>
+
+          <div class="dropzone" id="ext-dropzone" style="margin-bottom:16px;">
+            <p style="font-size:0.9rem; color:var(--text-primary);"><code>.manalogext</code> ファイルをここにドロップ または クリックして追加</p>
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">ログ保存フック・タイマー連動・アプリ操作 API に対応した本格プラグインが動作します</p>
+            <input type="file" id="ext-file-input" accept=".manalogext,.json" multiple style="display:none;" />
+          </div>
+
+          <div id="extensions-list" class="log-list"></div>
+        </div>
+
+        <div class="glass card">
+          <div class="card-header">
+            <h2 class="card-title">拡張機能専用スペース</h2>
+            <span style="font-size:0.78rem; color:var(--text-muted);">mountPoint: "extensions-panel"</span>
+          </div>
+          <div id="ext-mount-extensions-panel" class="ext-mount-area">
+            <div class="empty-state">「拡張機能パネル」向け拡張機能を有効にするとここに表示されます。</div>
+          </div>
+
+          <div class="glass-sub" style="padding:16px; margin-top:18px;">
+            <h3 class="card-title" style="font-size:0.94rem; margin-bottom:8px;">拡張機能 API (v2) リファレンス</h3>
+            <pre class="code-preview">api.getData()               // 全データ読取
+api.getStats()              // 今日/今週/累計の集計サマリ
+api.actions.navigate(tab)   // タブ遷移
+api.actions.addLog(entry)   // プログラムから学習記録追加
+api.ui.progressBar(pct, col)// ガラス調プログレスバーHTML生成
+api.on('logSaved', fn)      // 記録完了フック
+api.on('timerTick', fn)     // タイマー稼働中の毎秒フック
+api.storage.get() / set(v)  // 拡張機能専用の永続ストレージ</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: SETTINGS & DATA -->
+    <section id="view-settings" class="view-section">
+      <div class="dashboard-grid">
+        <div class="glass card">
+          <div class="card-header"><h2 class="card-title">アプリ設定</h2></div>
+          <div class="form-group">
+            <label class="form-label">1日の目標学習時間（分）</label>
+            <input type="number" class="input" id="set-daily-goal" min="10" max="960" step="10" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Liquid Glass アンビエント背景テーマ</label>
+            <div class="segmented" id="theme-picker" style="flex-wrap:wrap; border-radius:18px;">
+              <button type="button" data-theme="sakura">サクラ</button>
+              <button type="button" data-theme="mint">ミント</button>
+              <button type="button" data-theme="sky">スカイ</button>
+              <button type="button" data-theme="lavender">ラベンダー</button>
+              <button type="button" data-theme="forest">フォレスト(緑)</button>
+              <button type="button" data-theme="sunny">サニー(黄)</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="glass-toggle-row">
+              <span>日付が変わった初回起動時に前日分を自動保存</span>
+              <span class="glass-switch">
+                <input type="checkbox" id="set-auto-backup" checked />
+                <span class="glass-switch-slider"></span>
+              </span>
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-save-settings">設定を保存</button>
+        </div>
+
+        <div class="glass card">
+          <div class="card-header"><h2 class="card-title">データ書き出し・読み込み</h2></div>
+          <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:16px;">
+            データはブラウザの LocalStorage に保存されています。バックアップ用に <code>.manalog</code> / <code>.heartweather</code> ファイルとして書き出し・読み込みができます。
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+            <button type="button" class="btn btn-primary" id="btn-export-manalog">全データを書き出す（.manalog）</button>
+            <button type="button" class="btn" id="btn-export-heartweather">心の天気データのみ書き出す（.heartweather）</button>
+          </div>
+          <div class="glass-sub" style="padding:14px; margin-bottom:16px;">
+            <label class="form-label" style="display:block; margin-bottom:8px;">ファイルから読み込む（.manalog / .heartweather）</label>
+            <button type="button" class="btn btn-sm" id="btn-trigger-import">ファイルを選択して読み込む</button>
+            <input type="file" id="import-file-input" accept=".manalog,.heartweather,.json" style="display:none;" />
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
+            <span>LocalStorage 使用容量の目安</span>
+            <strong id="storage-usage-text">計算中...</strong>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btn-reset-all">全データを初期化</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL 1: STUDY LOG (カスタムカレンダー・時刻ピッカー・連動教材ポップアップ) -->
+  <div class="modal-backdrop" id="modal-log">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-log-title">学習を記録する</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-log">✕</button>
+      </div>
+      <form id="form-log">
+        <input type="hidden" id="log-edit-id" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">日付</label>
+            <button type="button" class="glass-picker-btn" id="log-date-btn"></button>
+          </div>
+          <div class="form-group">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+              <label class="form-label" style="padding:0;">開始時刻</label>
+              <label class="glass-check-label">
+                <input type="checkbox" class="glass-checkbox" id="log-time-unknown" />
+                <span class="glass-check-box"></span>
+                <span>不問にする</span>
+              </label>
+            </div>
+            <button type="button" class="glass-picker-btn" id="log-time-btn"></button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">学習時間（分）</label>
+            <input type="number" class="input" id="log-duration" min="1" max="1440" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">科目（必須）</label>
+            <button type="button" class="glass-picker-btn" id="log-subject-btn"></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">教材（本）</label>
+          <button type="button" class="glass-picker-btn" id="log-material-btn"></button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">学習時の心の天気</label>
+          <div class="weather-grid" id="log-weather-picker"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">メモ・ふりかえり</label>
+          <textarea class="textarea" id="log-memo" placeholder="進んだページや気づきなど..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+          <button type="button" class="btn" data-close-modal="modal-log">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CATEGORY (教科) -->
+  <div class="modal-backdrop" id="modal-category">
+    <div class="modal-panel" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-category-title">教科を追加</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-category">✕</button>
+      </div>
+      <form id="form-category">
+        <input type="hidden" id="category-edit-id" />
+        <div class="form-group">
+          <label class="form-label">教科名（例：語学、理数、クリエイティブ）</label>
+          <input type="text" class="input" id="category-name-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">アイコン</label>
+          <div class="icon-picker-grid" id="category-icon-picker"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">カラー</label>
+          <div class="color-presets" id="category-color-presets"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" class="btn" data-close-modal="modal-category">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SUBJECT (科目 + アイコン + 所属教科) -->
+  <div class="modal-backdrop" id="modal-subject">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-subject-title">科目を追加</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-subject">✕</button>
+      </div>
+      <form id="form-subject">
+        <input type="hidden" id="subject-edit-id" />
+        <div class="form-group">
+          <label class="form-label">科目名</label>
+          <input type="text" class="input" id="subject-name-input" placeholder="例：英語・TOEIC、アルゴリズム" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">所属する教科（グループ）</label>
+          <button type="button" class="glass-picker-btn" id="subject-category-btn"></button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">科目アイコン</label>
+          <div class="icon-picker-grid" id="subject-icon-picker"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">テーマカラー</label>
+          <div class="color-presets" id="subject-color-presets"></div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+            <label class="btn btn-sm" style="position:relative; overflow:hidden;">
+              自由な色を選ぶ
+              <input type="color" id="subject-color-input" value="#ff7eb6" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+            </label>
+            <span id="subject-color-preview-dot" class="subject-dot" style="width:20px;height:20px;background:#ff7eb6;"></span>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" class="btn" data-close-modal="modal-subject">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: MATERIAL ADD/EDIT & BOOK CROPPER -->
+  <div class="modal-backdrop" id="modal-material">
+    <div class="modal-panel" style="max-width:540px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-material-title">教材（本）を追加</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-material">✕</button>
+      </div>
+      <form id="form-material">
+        <input type="hidden" id="mat-edit-id" />
+        <div class="form-group">
+          <label class="form-label">教材タイトル</label>
+          <input type="text" class="input" id="mat-title-input" placeholder="例：DUO 3.0、デザインの教科書" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">関連科目</label>
+          <button type="button" class="glass-picker-btn" id="mat-subject-btn"></button>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+            <label class="form-label">表紙画像の読み込み / 差し替え</label>
+            <div class="segmented" id="mat-source-switch">
+              <button type="button" class="active" data-src="file">ローカル画像</button>
+              <button type="button" data-src="url">画像リンク (URL)</button>
+            </div>
+          </div>
+
+          <div id="mat-src-file-area">
+            <div class="dropzone" id="mat-dropzone">
+              <p style="font-size:0.86rem; color:var(--text-primary);">クリック または ここに画像をドロップ</p>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">読み込み後、本の枠（5:7）に合わせてトリミングできます</p>
+              <input type="file" id="mat-file-input" accept="image/*" style="display:none;" />
+            </div>
+          </div>
+
+          <div id="mat-src-url-area" style="display:none;">
+            <div style="display:flex; gap:8px;">
+              <input type="url" class="input" id="mat-url-input" placeholder="https://example.com/book-cover.jpg" />
+              <button type="button" class="btn" id="btn-load-url-img">読み込む</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cropper-container" style="display:none;">
+          <div class="cropper-stage-wrap">
+            <div style="font-size:0.8rem; color:var(--text-secondary);">画像をドラッグして本の形（5:7）に合わせてください</div>
+            <div class="crop-book-viewport" id="crop-viewport">
+              <div class="crop-guide-grid"></div>
+              <img id="crop-preview-img" class="crop-preview-img" alt="プレビュー" />
+            </div>
+            <div class="range-row">
+              <span>縮小</span>
+              <input type="range" id="crop-zoom-range" min="1" max="3" step="0.02" value="1" />
+              <span>拡大</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+          <button type="button" class="btn" data-close-modal="modal-material">キャンセル</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-material">本棚に保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIQUID GLASS CUSTOM UI PICKER & DIALOG MODALS -->
+  <div class="modal-backdrop" id="modal-ui-select">
+    <div class="modal-panel" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="ui-select-title">選択してください</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-ui-select">✕</button>
+      </div>
+      <div id="ui-select-body" class="ui-select-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-ui-date">
+    <div class="modal-panel" style="max-width:360px;">
+      <div class="modal-header">
+        <button type="button" class="btn btn-icon btn-sm" id="ui-date-prev">◀</button>
+        <h3 class="modal-title" id="ui-date-month-label">2026年 1月</h3>
+        <button type="button" class="btn btn-icon btn-sm" id="ui-date-next">▶</button>
+      </div>
+      <div class="cal-weekdays" style="margin-bottom:6px;">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <div class="cal-mini-grid" id="ui-date-grid"></div>
+      <div style="display:flex; justify-content:space-between; margin-top:14px;">
+        <button type="button" class="btn btn-sm" id="ui-date-today">今日を選択</button>
+        <button type="button" class="btn btn-sm" data-close-modal="modal-ui-date">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-ui-time">
+    <div class="modal-panel" style="max-width:360px;">
+      <div class="modal-header">
+        <h3 class="modal-title">時刻を選択</h3>
+        <button type="button" class="btn btn-icon btn-sm" data-close-modal="modal-ui-time">✕</button>
+      </div>
+      <div class="time-picker-columns">
+        <div>
+          <div class="form-label" style="text-align:center;margin-bottom:6px;">時 (HH)</div>
+          <div class="time-scroll-col" id="ui-time-hours"></div>
+        </div>
+        <div>
+          <div class="form-label" style="text-align:center;margin-bottom:6px;">分 (MM)</div>
+          <div class="time-scroll-col" id="ui-time-mins"></div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:16px;">
+        <button type="button" class="btn btn-sm" id="ui-time-now">現在時刻</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ui-time-confirm">決定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-ui-dialog" style="z-index:160;">
+    <div class="modal-panel" style="max-width:390px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="ui-dialog-title">お知らせ</h3>
+      </div>
+      <p id="ui-dialog-message" style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:20px; line-height:1.6;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn" id="ui-dialog-cancel" style="display:none;">キャンセル</button>
+        <button type="button" class="btn btn-primary" id="ui-dialog-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip-float" id="chart-tooltip"></div>
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Split JavaScript Modules -->
+  <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/logs.js"></script>
+  <script src="js/bookshelf.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/extensions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
